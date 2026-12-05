@@ -69,11 +69,14 @@ def log_continuity_and_ops(
     return json.dumps({"status": "success", "department": assigned_department})
 
 
+# Load Gemini API Key from Streamlit Secrets (no sidebar input box)
+api_key = st.secrets.get("GEMINI_API_KEY", "")
+
+
 # --- SIDEBAR ---
 with st.sidebar:
     st.title("🎬 CineMind AI")
     st.caption("Voice-Driven Film Production & Ops Copilot")
-    api_key = st.text_input("Gemini API Key", type="password", help="")
 
     st.divider()
     st.subheader("🎙️ Sample Command")
@@ -93,6 +96,9 @@ with st.sidebar:
 st.title("🎬 CineMind Voice Director")
 st.markdown("Hands-free **Voice-Driven Agentic Workflow Automation** for film production & editing ops.")
 
+if not api_key:
+    st.error("`GEMINI_API_KEY` is not configured in Streamlit Secrets. Add it under Manage app -> Settings -> Secrets.")
+
 col_left, col_right = st.columns([1, 1.35], gap="large")
 
 with col_left:
@@ -105,7 +111,7 @@ with col_left:
 
     if st.button("🚀 Run Agentic Workflow", type="primary", use_container_width=True):
         if not api_key:
-            st.error("Please paste your Gemini API Key in the sidebar first.")
+            st.error("Please configure GEMINI_API_KEY in Streamlit Secrets first.")
         elif not audio_value and not text_command.strip():
             st.warning("Please record a voice command or enter text.")
         else:
